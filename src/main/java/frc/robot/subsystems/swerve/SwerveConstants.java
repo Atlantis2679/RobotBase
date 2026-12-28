@@ -158,8 +158,8 @@ public final class SwerveConstants {
     }
 
     public static final class DriverController {
-        public static final LinearAcceleration ACCELERATION_LIMIT = MetersPerSecondPerSecond.of(4.5);
-        public static final AngularAcceleration ANGULAR_ACCELERATION_LIMIT = DegreesPerSecondPerSecond.of(720);
+        public static final LinearAcceleration ACCELERATION_LIMIT = MetersPerSecondPerSecond.of(12);
+        public static final AngularAcceleration ANGULAR_ACCELERATION_LIMIT = RotationsPerSecondPerSecond.of(3);
         public static final AngularVelocity MAX_ANGULAR_VELOCITY = RadiansPerSecond.of(Modules.MAX_DRIVE_VELOCITY.in(MetersPerSecond) / MODULES_LOCATIONS[0].getNorm());
         public static final LinearVelocity MAX_LINEAR_VELOCITY = Modules.MAX_DRIVE_VELOCITY;
         public static final double SENSITIVE_TRANSLATION_MULTIPLIER = 0.3;
