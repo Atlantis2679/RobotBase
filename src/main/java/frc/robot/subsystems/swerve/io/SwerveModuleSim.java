@@ -21,7 +21,6 @@ import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.system.RobotController;
 
 import frc.robot.RobotMap.CANBUS.ModuleCanAddresses;
-import team2679.atlantiskit.logfields.LogFieldsTable;
 
 public class SwerveModuleSim extends SwerveModuleIOTalonFX {
     private final DCMotorSim driveSim = new DCMotorSim(
@@ -33,8 +32,7 @@ public class SwerveModuleSim extends SwerveModuleIOTalonFX {
     private final TalonFXSimState turnSimState;
     private final CANcoderSimState canCoderSimState;
 
-    public SwerveModuleSim(LogFieldsTable fieldsTable, ModuleCanAddresses canAddresses, int moduleNum) {
-        super(fieldsTable, canAddresses, moduleNum);
+    public SwerveModuleSim(ModuleCanAddresses canAddresses, int moduleNum) {
         driveSimState = driveMotor.getSimState();
         turnSimState = turnMotor.getSimState();
         canCoderSimState = canCoder.getSimState();

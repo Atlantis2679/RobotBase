@@ -53,12 +53,8 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 
 import frc.robot.RobotMap.CANBUS.ModuleCanAddresses;
-import frc.robot.utils.AlertsFactory;
 import frc.robot.utils.PhoenixUtils;
-import team2679.atlantiskit.logfields.LogFieldsTable;
-import team2679.atlantiskit.periodicalerts.PeriodicAlertsGroup;
-
-public class SwerveModuleIOTalonFX extends SwerveModuleIO {
+public class SwerveModuleIOTalonFX implements SwerveModuleIO {
     protected final TalonFX driveMotor;
     protected final TalonFX turnMotor;
     protected final CANcoder canCoder;
@@ -86,8 +82,7 @@ public class SwerveModuleIOTalonFX extends SwerveModuleIO {
 
     private final Slot0Configs turnSlotConfigs;
 
-    public SwerveModuleIOTalonFX(LogFieldsTable fieldsTable, ModuleCanAddresses moduleCanAddresses, int moduleNum) {
-        super(fieldsTable);
+    public SwerveModuleIOTalonFX(ModuleCanAddresses moduleCanAddresses, int moduleNum) {
         driveMotor = new TalonFX(moduleCanAddresses.drive().id(), new CANBus(moduleCanAddresses.drive().port()));
         turnMotor = new TalonFX(moduleCanAddresses.turn().id(), new CANBus(moduleCanAddresses.turn().port()));
         canCoder = new CANcoder(moduleCanAddresses.canCoder().id(), new CANBus(moduleCanAddresses.canCoder().port()));
@@ -150,13 +145,6 @@ public class SwerveModuleIOTalonFX extends SwerveModuleIO {
 
         String moduleAlertPrefix = "Module " + moduleNum + " " + getModuleName(moduleNum) + " ";
 
-        AlertsFactory.phoenixMotor(PeriodicAlertsGroup.defaultInstance,
-                () -> driveMotorStatus, moduleAlertPrefix + "Drive Motor Status");
-        AlertsFactory.phoenixMotor(PeriodicAlertsGroup.defaultInstance,
-                () -> turnMotorStatus, moduleAlertPrefix + "Turn Motor Status");
-        AlertsFactory.phoenixMotor(PeriodicAlertsGroup.defaultInstance,
-                () -> canCoderStatus, moduleAlertPrefix + "Can Coder Status");
-
         drivePosition = driveMotor.getPosition();
         driveVelocity = driveMotor.getVelocity();
         turnPosition = turnMotor.getPosition();
@@ -167,20 +155,12 @@ public class SwerveModuleIOTalonFX extends SwerveModuleIO {
         BaseStatusSignal.setUpdateFrequencyForAll(50.0, drivePosition, driveVelocity, turnPosition);
         BaseStatusSignal.setUpdateFrequencyForAll(50.0, driveTorqueCurrent, turnTorqueCurrent);
 
-        AlertsFactory.phoenixMotor(PeriodicAlertsGroup.defaultInstance,
-                () -> driveSignalsStatus, moduleAlertPrefix + "Drive Motor Signals");
-        AlertsFactory.phoenixMotor(PeriodicAlertsGroup.defaultInstance,
-                () -> turnSignalsStatus, moduleAlertPrefix + "Turn Motor Signals");
-        AlertsFactory.phoenixMotor(PeriodicAlertsGroup.defaultInstance,
-                () -> canCoderSignalsStatus, moduleAlertPrefix + "Can Coder Signals");
-
-
         driveMotor.optimizeBusUtilization();
         turnMotor.optimizeBusUtilization();
     }
 
     @Override
-    protected void periodicBeforeFields() {
+    public void updateInputs(SwerveModuleIOInputs inputs) {
         driveSignalsStatus = BaseStatusSignal.refreshAll(drivePosition, driveVelocity, driveTorqueCurrent);
         turnSignalsStatus = BaseStatusSignal.refreshAll(turnPosition, turnTorqueCurrent);
         canCoderSignalsStatus = BaseStatusSignal.refreshAll(canCoderAbsolutePosition);
@@ -190,33 +170,6 @@ public class SwerveModuleIOTalonFX extends SwerveModuleIO {
     public void setCoast() {
         driveMotor.setControl(new CoastOut());
         turnMotor.setControl(new CoastOut());
-    }
-
-    @Override
-    protected Distance getDriveDistance() {
-        return WHEEL_CIRCUMFERENCE.times(drivePosition.getValue().in(Rotations));
-    }
-
-    @Override
-    protected LinearVelocity getDriveVelocity() {
-        return MetersPerSecond.of(
-            driveVelocity.getValue().in(RotationsPerSecond) * WHEEL_CIRCUMFERENCE.in(Meters)
-        );
-    }
-
-    @Override
-    protected Angle getTurnAngle() {
-        return turnPosition.getValue();
-    }
-
-    @Override
-    protected Current getDriveCurrent() {
-        return driveTorqueCurrent.getValue();
-    }
-
-    @Override
-    protected Current getTurnCurrent() {
-        return turnTorqueCurrent.getValue();
     }
 
     @Override

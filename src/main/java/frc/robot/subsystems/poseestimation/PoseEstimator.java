@@ -69,16 +69,14 @@ public class PoseEstimator implements ComplexTunable {
         } else {
             lastGyroAngle = Optional.empty();
         }
-        Logger.recordOutput("Vision/odometryTwist", odometryTwist);
+        Logger.recordOutput("PoseEstimator/odometryTwist", odometryTwist);
         Pose2d lastOdometryPose = odometryPose;
         odometryPose = odometryPose.plus(odometryTwist.exp());
         yawRotationalSensorHelper.update(odometryPose.getRotation().getMeasure());
-        fieldsTable.recordOutput("Current Odometry Pose", odometryPose);
-        fieldsTable.recordOutput("YawAngluarVelocity", yawRotationalSensorHelper.getVelocity());
+        Logger.recordOutput("PoseEstimator/YawAngluarVelocity", yawRotationalSensorHelper.getVelocity());
         odometryPosesBuffer.addSample(measurement.timestamp.in(Seconds), odometryPose);
         estimatedPose = estimatedPose.plus(new Transform2d(lastOdometryPose, odometryPose));
-        fieldsTable.recordOutput("Current Estimated Pose", estimatedPose);
-        fieldsTable.recordOutput("Odometry to Estimated Transform (Odometry error)", new Transform2d(odometryPose, estimatedPose));
+        Logger.recordOutput("PoseEstimator/Odometry to Estimated Transform (Odometry error)", new Transform2d(odometryPose, estimatedPose));
         callAllCallbacks();
     }
 
@@ -97,9 +95,8 @@ public class PoseEstimator implements ComplexTunable {
         Pose2d estimateAtTime = estimatedPose.plus(odometryToSampleTransform);
         Transform2d visionTransform = calculateVisionTransform(measurement, estimateAtTime);
         estimatedPose = estimateAtTime.plus(visionTransform).plus(odometryToSampleTransform.inverse());
-        fieldsTable.recordOutput("Current Estimated Pose", estimatedPose);
-        fieldsTable.recordOutput("Odometry to Estimated Transform (Odometry error)", new Transform2d(odometryPose, estimatedPose));
-        fieldsTable.recordOutput("Odometry error (field frame)", estimatedPose.getTranslation().minus(odometryPose.getTranslation()));
+        Logger.recordOutput("Vision/Odometry to Estimated Transform (Odometry error)", new Transform2d(odometryPose, estimatedPose));
+        Logger.recordOutput("Vision/Odometry error (field frame)", estimatedPose.getTranslation().minus(odometryPose.getTranslation()));
         callAllCallbacks();
     }
 
@@ -156,9 +153,7 @@ public class PoseEstimator implements ComplexTunable {
         lastGyroAngle = Optional.empty();
         yawRotationalSensorHelper.resetAngle(Degrees.zero());
         lastResetTimestamp = Seconds.of(Timer.getTimestamp());
-        fieldsTable.recordOutput("Current Odometry Pose", odometryPose);
-        fieldsTable.recordOutput("Current Estimated Pose", estimatedPose);
-        fieldsTable.recordOutput("Odometry to Estimated Transform (Odometry error)", new Transform2d(odometryPose, estimatedPose));
+        Logger.recordOutput("PoseEstimator/Odometry to Estimated Transform (Odometry error)", new Transform2d(odometryPose, estimatedPose));
         callAllCallbacks();
     }
 
@@ -170,14 +165,17 @@ public class PoseEstimator implements ComplexTunable {
         resetYaw(Rotation2d.fromDegrees(RobotContainer.isRedAlliance() ? 0 : 180));
     }
 
+    @AutoLogOutput
     public Pose2d getEstimatedPose() {
         return estimatedPose;
     }
 
+    @AutoLogOutput
     public Pose2d getOdometryPose() {
         return odometryPose;
     }
 
+    @AutoLogOutput
     public boolean hasGyroAngle() { return lastGyroAngle.isPresent(); }
 
     @Override
